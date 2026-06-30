@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-_CACHE: dict[str, dict[str, str]] = {}
+_CACHE: dict[tuple[str, bool], dict[str, str]] = {}
 
 
 def clear_cache() -> None:
@@ -10,8 +10,9 @@ def clear_cache() -> None:
 
 
 def get_profile(user_id: str, *, include_private: bool = False) -> dict[str, str]:
-    if user_id in _CACHE:
-        return dict(_CACHE[user_id])
+    cache_key = (user_id, include_private)
+    if cache_key in _CACHE:
+        return dict(_CACHE[cache_key])
 
     profile = {
         "user_id": user_id,
@@ -19,5 +20,5 @@ def get_profile(user_id: str, *, include_private: bool = False) -> dict[str, str
     }
     if include_private:
         profile["email"] = "ada@example.com"
-    _CACHE[user_id] = dict(profile)
+    _CACHE[cache_key] = dict(profile)
     return profile
